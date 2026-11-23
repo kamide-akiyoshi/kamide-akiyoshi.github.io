@@ -793,9 +793,8 @@
 <h3>トーンインジケーター</h3>
 <p>音を鳴らすと、時計の文字盤に<a
  href="http://www.yk.rim.or.jp/~kamide/music/chordhelper/manual.html#chord_display"
- target="_blank">MIDI Chord Helper と同じようなトーンインジケーター</a
- >が現れます。</p>
-<p>コードボタンで鳴らした場合はもちろん、画面上の鍵盤やMIDIキーボードで演奏したり、MIDIプレーヤーで再生した場合も、曲のコード進行が時計の上で可視化されます。</p>
+ target="_blank">MIDI Chord Helper と同じようなトーンインジケーター</a>が現れ、曲のコード進行が図形として可視化されます。
+ コードボタンで鳴らしても、画面上の鍵盤やMIDIキーボードで演奏しても、MIDIプレーヤーで再生しても、全く同じようにコード進行が可視化されます。</p>
 <h4>単音を鳴らした場合</h4>
 <p>コードボタンの左端（ルート音）が光り、右端（<a href="https://ja.wikipedia.org/wiki/%E5%AE%8C%E5%85%A8%E4%BA%94%E5%BA%A6" target="_blank">完全五度</a
 	>上の音）も短く光ります。</p>
@@ -814,7 +813,7 @@
 <dt><a href="https://ja.wikipedia.org/wiki/%E9%95%B7%E4%B8%89%E5%BA%A6" target="_blank">長三度</a>（五度省略メジャーコード）</dt>
 <dd>メジャーコードボタンの下側も光り、右下のマイナーコードボタンとつながって表示されます（右下は長三度上なので必ず左側が光ります）。</dd>
 <dt><a href="https://ja.wikipedia.org/wiki/%E4%B8%89%E5%85%A8%E9%9F%B3" target="_blank">トライトーン（三全音）</a></dt>
-<dd>6時間離れた2つのマイナーコードボタンに○印が出現し、不協和音として目立たせます。例えば、単音のF、Bを同時に鳴らすと、Fm、Bmに○印が表示されます。</dd>
+<dd>6時間離れた2つのマイナーコードボタンに○印が出現します（例えば、単音のF、Bを同時に鳴らすと、Fm、Bmに○印が表示されます）。これにより不協和音の発生が可視化されます。</dd>
 </dl>
 <h5>3音同時に鳴らした場合（<a href="https://ja.wikipedia.org/wiki/%E4%B8%89%E5%92%8C%E9%9F%B3" target="_blank">トライアド</a>）
 </h5>
@@ -831,16 +830,20 @@
 </dd>
 </dl>
 <h5>4音以上同時に鳴らした場合</h5>
+<p>多くの場合、下記の例のように2つのトライアド構成音の和集合となり、重ね合わせとして表示されます。</p>
 <ul>
-	<li>CM7 = C + Em（メジャーコードに加えて、右下のマイナーコードも光る）</li>
-	<li>Am7 = C6 = Am + C（同時刻にあるメジャー/マイナーコードが両方光る）</li>
-	<li>AmM7 = Am + Caug（+印が出現）</li>
-	<li>G7 = G + Bdim（○印が出現）</li>
-	<li>G7sus4 = Gsus4 + Csus4</li>
-	<li>Bm7-5 = Dm6 = Dm + Bdim（○印が出現）</li>
+	<li><a href="https://ja.wikipedia.org/wiki/%E9%95%B7%E4%B8%83%E3%81%AE%E5%92%8C%E9%9F%B3" target="_blank"
+		>CM7</a> = C + Em … メジャーコードに加えて、右下のマイナーコードも光る</li>
+	<li><a href="https://ja.wikipedia.org/wiki/%E5%B1%9E%E4%B8%83%E3%81%AE%E5%92%8C%E9%9F%B3" target="_blank"
+		>G7</a> = G + Bdim … メジャーコードに加えて、右下にトライトーンを示す○印が出現</li>
+	<li>G7sus4 = Gsus4 + Csus4 … 7とsus4が合わさると、1時間前のsus4も光る</li>
+	<li>Am7 = C6 = Am + C … 同時刻にあるメジャー/マイナーコードが両方光る</li>
+	<li>AmM7 = Am + Caug … 同時刻のaugと同じ構成音が含まれるため、+印が出現</li>
+	<li><a href="https://ja.wikipedia.org/wiki/%E6%B8%9B%E4%BA%94%E7%9F%AD%E4%B8%83%E3%81%AE%E5%92%8C%E9%9F%B3" target="_blank"
+		>Bm7-5</a> = Dm6 = Dm + Bdim … トライトーンを示す○印が出現し、さらにその3時間前のマイナーコードが光る</li>
+	<li><a href="https://ja.wikipedia.org/wiki/%E6%B8%9B%E4%B8%83%E3%81%AE%E5%92%8C%E9%9F%B3" target="_blank"
+		>dim7</a> (m6-5相当) … 3時間おきに○印が4個出現（4音が短三度ずつ等間隔になっており、短三度2つでトライトーンになるため）</li>
 </ul>
-<p><a href="https://ja.wikipedia.org/wiki/%E6%B8%9B%E4%B8%83%E3%81%AE%E5%92%8C%E9%9F%B3" target="_blank">dim7</a>
-	の場合、4つの○印が3時間おきにマイナーコードボタン上に出現します（4音が短三度で等間隔になっており、短三度2つでトライトーンになるため）。</p>
 <p>よく使われる和音はこれぐらいですが、他にもさまざまな和音があり、重なり方によってその和音特有の形が出現しますので、ぜひ色々試してみてください。</p>
 <h4>色の変化</h4>
 <p>鳴らした音がスケールに乗っているかどうかによって、色が変化します。これにより、音の温度感も視覚的に表現されます。</p>
