@@ -52,7 +52,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     );
     context.stroke();
   }
-  // For best performance, Pre-calculate frequently accessed radiuses
+  // For best performance, Pre-calculate the frequently accessed radiuses
   const average2 = (a, b) => (a + b) / 2;
   const radiusOf = (rs, n) => rs[0] + (rs[1] - rs[0]) / n;
   const shortRadiusesOf = (rs) => [rs[0], radiusOf(rs, 4)];
@@ -77,11 +77,13 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     context.strokeStyle = fifthColor; drawRadial(fifthDir, ...sus4Radiuses);
   };
   const drawAug = (startDir, endDir) => {
+    // Draw "+" to indicate the augmented 5th
     drawRadial(startDir.center, ...sus4Radiuses);
     drawArc(sus4CenterRadius, startDir.arc.angle, endDir.arc.angle);
   };
   const tritoneArcArgs = [0.03 * width, 0, 2 * Math.PI];
   const drawTritone = (hour) => {
+    // Draw a circle to indicate the tritone
     const direction = majorDirections[hour].center;
     context.beginPath();
     context.arc(
@@ -102,47 +104,55 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     const hour1 = hour < 11 ? hour + 1 : 0;
     context.lineWidth = 3;
     context.strokeStyle = getColorOf(hour, 8);
-    drawRadial(majorDirections[hour], ...majorRadiuses);
-    if( toneIndicating[hour4] ) {
+    drawRadial(majorDirections[hour], ...majorRadiuses); // Draw a left line on major chord to indicate the root tone
+    if( toneIndicating[hour4] ) { // Major 3rd tone
       const directions = [
         majorDirections[hour],
         majorDirections[hour1],
       ];
       const arcAngles = directions.map(d => d.arc.angle);
-      if( toneIndicating[hour1] ) { // root:hour + major3rd:hour4 + 5th:hour1 = major chord
+      if( toneIndicating[hour1] ) {
+        // root:hour + major3rd:hour4 + 5th:hour1 = major chord, so draw outer arc on major chord
         drawArc(borderRadius[2], ...arcAngles);
       }
-      if( toneIndicating[hour3] ) { // root:hour3 + minor3rd:hour + 5th:hour4 = minor chord
+      if( toneIndicating[hour3] ) {
+        // root:hour3 + minor3rd:hour + 5th:hour4 = minor chord, so draw inner arc on minor chord
         drawArc(borderRadius[0], ...arcAngles);
       }
+      // Draw common arc of major/minor chord
       context.strokeStyle = getColorOf(hour4, 11); drawArc(borderRadius[1], ...arcAngles);
-      if( toneIndicating[hour4ccw] ) { // Augumented chords
+      if( toneIndicating[hour4ccw] ) {
+        // root:hour + major3rd:hour4 + aug5th:hour4ccw = augumented chord
         const hour5 = hour + (hour < 7 ? 5 : -7);
-        // Augumented 5th (#5th, 8 hours CW / 4 hours CCW) color
         context.strokeStyle = getColorOf(hour4ccw, 12); drawAug(...directions);
         context.strokeStyle = getColorOf(hour,     12); drawAug(majorDirections[hour4], majorDirections[hour5]);
         context.strokeStyle = getColorOf(hour4,    12); drawAug(majorDirections[hour4ccw], majorDirections[hour3ccw]);
       }
     }
     context.strokeStyle = getColorOf(hour, 11);
-    drawRadial(majorDirections[hour3ccw], ...minorRadiuses);
-    if( toneIndicating[hour4ccw] ) {
+    drawRadial(majorDirections[hour3ccw], ...minorRadiuses); // Draw a left line on parallel minor chord
+    if( toneIndicating[hour4ccw] ) { // Root tone of the left-outer major chord of the parallel minor chord
       const arcAngles = [
         majorDirections[hour4ccw].arc.angle,
         majorDirections[hour3ccw].arc.angle,
       ];
+      // Draw common arc of major/minor chord
       drawArc(borderRadius[1], ...arcAngles);
-      if( toneIndicating[hour3ccw] ) { // root:hour4ccw + major3rd:hour + 5th:hour3ccw = major chord
+      if( toneIndicating[hour3ccw] ) {
+        // root:hour4ccw + major3rd:hour + 5th:hour3ccw = major chord, so draw outer arc on major chord
         context.strokeStyle = getColorOf(hour4ccw, 8); drawArc(borderRadius[2], ...arcAngles);
       }
-      if( toneIndicating[hour1ccw] ) { // root:hour1ccw + minor3rd:hour4ccw + 5th:hour = minor chord
+      if( toneIndicating[hour1ccw] ) {
+        // root:hour1ccw + minor3rd:hour4ccw + 5th:hour = minor chord, so draw inner arc on minor chord
         context.strokeStyle = getColorOf(hour4ccw, 8); drawArc(borderRadius[0], ...arcAngles);
       }
     }
+    // Draw a short right line on major/minor chord to indicate the 5th tone of the chord
     context.strokeStyle = getColorOf(hour1, 11); drawRadial(majorDirections[hour2ccw], ...minorShortRadiuses);
     context.strokeStyle = getColorOf(hour1, 8); drawRadial(majorDirections[hour1], ...majorShortRadiuses);
-    if( toneIndicating[hour1] ) {
-      if( toneIndicating[hour3ccw] ) { // root:hour + minor3rd:hour3ccw + 5th:hour1 = minor chord
+    if( toneIndicating[hour1] ) { // 5th tone
+      if( toneIndicating[hour3ccw] ) {
+        // root:hour + minor3rd:hour3ccw + 5th:hour1 = minor chord, so draw inner arc on minor chord
         context.strokeStyle = getColorOf(hour3ccw, 8);
         drawArc(
           borderRadius[0],
@@ -150,7 +160,8 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
           majorDirections[hour2ccw].arc.angle
         );
       }
-      if( toneIndicating[hour1ccw] ) { // root:hour + sus4:hour1ccw + 5th:hour1 = sus4 chord
+      if( toneIndicating[hour1ccw] ) {
+        // root:hour + 4th:hour1ccw + 5th:hour1 = sus4 chord
         drawSus4(
           majorDirections[hour],
           majorDirections[hour1],
@@ -160,7 +171,8 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
         );
       }
       const hour2 = hour + (hour < 10 ? 2 : -10);
-      if( toneIndicating[hour2] ) { // root:hour1 + sus4:hour + 5th:hour2 = sus4 chord
+      if( toneIndicating[hour2] ) {
+        // root:hour1 + 4th:hour + 5th:hour2 = sus4 chord
         drawSus4(
           majorDirections[hour1],
           majorDirections[hour2],
@@ -170,8 +182,9 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
         );
       }
     }
-    if( toneIndicating[hour1ccw] ) {
-      if( toneIndicating[hour3] ) { // root:hour1ccw + major3rd:hour3 + 5th:hour = major chord
+    if( toneIndicating[hour1ccw] ) { // 4th tone
+      if( toneIndicating[hour3] ) {
+        // root:hour1ccw + major3rd:hour3 + 5th:hour = major chord, so draw outer arc on major chord
         context.strokeStyle = getColorOf(hour1ccw, 8);
         drawArc(
           borderRadius[2],
@@ -179,7 +192,8 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
           majorDirections[hour].arc.angle
         );
       }
-      if( toneIndicating[hour2ccw] ) { // root:hour1ccw + sus4:hour2ccw + 5th:hour = sus4 chord
+      if( toneIndicating[hour2ccw] ) {
+        // root:hour1ccw + 4th:hour2ccw + 5th:hour = sus4 chord
         drawSus4(
           majorDirections[hour1ccw],
           majorDirections[hour],
