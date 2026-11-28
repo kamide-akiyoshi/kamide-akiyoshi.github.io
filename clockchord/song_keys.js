@@ -140,4 +140,5 @@ const SONG_KEYS = new Map([
   ["www.nicovideo.jp/watch/nm9888577", "Gm"],
   ["www.nicovideo.jp/watch/sm4057853", "Bm,58000,Em"],
   ["www.nicovideo.jp/watch/sm1953370", "Em"],
+  ["www.nicovideo.jp/watch/sm26472771", "C,237000,D"],
 ]);
