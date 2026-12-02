@@ -263,21 +263,25 @@
 		background: yellow;
 	}
 	#shift_key_description {
-	  display: flex;
-	  flex-wrap: wrap;
-	  row-gap: 1em;
-	  column-gap: 1em;
-	  align-items: center;
-	  border: 1px solid;
-	  border-radius: 4px;
-	  padding: 0.5em;
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: 1em;
+		column-gap: 1em;
+		align-items: center;
+		border: 1px solid;
+		border-radius: 4px;
+		padding: 0.5em;
 	}
 	.right_click_icon {
-	  height: 1.5em;
+	    height: 1.5em;
+		vertical-align: -3px;
 	}
-	.pckey {
-	  background-color: #DDDDDD;
-	  border-style: outset;
+	kbd {
+		background-color: #DDDDDD; 
+		border-radius: 3px;
+		padding: 1px 2px 0;
+		border: 2px outset black;
+		vertical-align: 1px;
 	}
 	label,.envelope_value {
 		font-size: small;
@@ -533,24 +537,24 @@
         </div>
         <div id="shift_key_description">
           <div>
-            <b>7</b>:<img
+            <b>7</b>: <img
               src="image/right_click.svg"
               class="right_click_icon"
               alt="Right click" title="Right click"
             />
           </div>
           <div>
-            <b>M7</b>:<span class="pckey">Shift</span> + <img
+            <b>M7</b>: <kbd>Shift</kbd> + <img
               src="image/right_click.svg"
               class="right_click_icon"
               alt="Right click" title="Right click"
             />
           </div>
-          <div><b>6</b>:<span class="pckey">Shift</span></div>
-          <div><b>-5</b>:<span class="pckey">Alt</span></div>
-          <div><b>aug</b>:<span class="pckey">Alt</span> + sus4</div>
-          <div><b>add9</b>:<span class="pckey">Ctrl</span></div>
-          <div><b>dim7</b>:m6-5</div>
+          <div><b>6</b>: <kbd>Shift</kbd></div>
+          <div><b>-5</b>: <kbd>Alt</kbd></div>
+          <div><b>aug</b>: <kbd>Alt</kbd> + sus4</div>
+          <div><b>add9</b>: <kbd>Ctrl</kbd></div>
+          <div><b>dim7</b>: m6-5</div>
           <div>...and any combination available!</div>
         </div>
       </div>
