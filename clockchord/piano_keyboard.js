@@ -559,7 +559,7 @@ const PianoKeyboard = class {
       if( isBlackKey ) return Array.from({length: 5}, (_, hour) => hour<2 ? w - w/(4-hour) : w/hour);
       return w;
     });
-    const originalFrequencyText = frequencyElement.querySelector("a").textContent;
+    const frequencyTextInAnchor = frequencyElement.querySelector("a").textContent;
     frequencyElement.remove();
     let [whiteKeyLeft, hour] = [0, 6];
     const pianoKeyElements = this.pianoKeyElements = SimpleSynthesizer.FREQUENCIES.map((frequency, noteNumber) => {
@@ -574,15 +574,15 @@ const PianoKeyboard = class {
           element = whiteKeyElement;
         }
         if( hour == 9 ) {
-          const text = `${frequency}Hz`;
-          if( text === originalFrequencyText ) {
+          const frequencyText = `${frequency}Hz`;
+          if( frequencyText === frequencyTextInAnchor ) {
             frequencyElement.style.left = element.style.left;
             keyboard.appendChild(frequencyElement);
           } else {
-            const newFrequencyElement = frequencyElement.cloneNode();
-            newFrequencyElement.innerHTML = text;
-            newFrequencyElement.style.left = element.style.left;
-            keyboard.appendChild(newFrequencyElement);
+            const anchorless = frequencyElement.cloneNode();
+            anchorless.innerHTML = frequencyText;
+            anchorless.style.left = element.style.left;
+            keyboard.appendChild(anchorless);
           }
         }
         whiteKeyLeft += whiteKeyWidth;
