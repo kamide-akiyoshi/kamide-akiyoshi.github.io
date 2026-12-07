@@ -465,13 +465,9 @@
 		font-style: italic;
 		font-weight: bold;
 	}
-	#songleSearchForm {
-		display: flex;
-		gap: 4px;
-		margin-top: 4px;
-	}
-	#search_keyword {
-		width: 100%;
+	#songleSearchLink {
+		white-space: nowrap;
+		font-size: small;
 	}
 </style>
 </HEAD>
@@ -593,14 +589,8 @@
           <label for="SongleKeySig">Key</label>
           <input id="SongleKeySig" type="text" name="key" title="Song key timeline (key,millisecond,key,ms,key,ms,key,…)"/>
           <button id="LoadSongleUrl">Load</button>
+		  <a id="songleSearchLink" href="search">🔍Search</a>
         </div>
-      </div>
-      <div>
-        <form id="songleSearchForm" action="search">
-          <label for="search_keyword"><a href="search">Search</a></label>
-          <input type="search" name="q" required id="search_keyword"></input>
-		  <input type="submit" value="🔍Search"></input>
-        </form>
       </div>
     </fieldset>
     <fieldset id="midi_sequencer">
