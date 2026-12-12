@@ -14,8 +14,7 @@ const Music = class {
       at(index) {
         let abcIndex = ((index + 3) * 4) % this.length;
         if( abcIndex < 0 ) {
-          // When the value is negative, (value % this.length) will be negative (-6 ... 0),
-          // so add this.length to keep the value positive
+          // Keep abcIndex positive (In JavaScript, When x < 0, x % y returns negative value (0 .. 1-y) instead of (0 .. y-1))
           abcIndex += this.length;
         }
         return String.fromCharCode(this.CHAR_CODE_A + abcIndex);
