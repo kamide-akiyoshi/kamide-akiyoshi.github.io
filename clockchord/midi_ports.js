@@ -98,7 +98,7 @@ const setupMidiPorts = (midiMessageListener) => {
       software: false,
     }).then(access => {
       midiAccess = access;
-      midiPortsElement.removeAttribute("style"); // Remove style="display: none;" to show MIDI ports section
+      midiPortsElement.removeAttribute("style"); // Remove style="display: none;"
     }).catch(msg => {
       alert(msg);
       midiPortsDetailsElement.open = false;
