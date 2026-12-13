@@ -3,10 +3,17 @@
  * @param {EventListenerOrEventListenerObject} midiMessageListener
  */
 const setupMidiPorts = (midiMessageListener) => {
+  /**
+   * @type {MIDIOutput[]}
+   */
+  const selectedMidiOutputPorts = [];
   const midiPortsElement = document.getElementById('midi_ports');
-  if( ! midiPortsElement ) return;
+  if( ! midiPortsElement ) return {
+    selectedMidiOutputPorts,
+    requestMIDIAccess: () => Promise.reject("midi_ports element not found"),
+  };
   if( ! window.isSecureContext ) {
-    console.warn("Warning: Not in secure context - MIDI IN/OUT not allowed");
+    console.warn("Warning: Not in secure context - MIDI IN/OUT port unavailable. Please use HTTPS or localhost to use MIDI ports.");
   }
   /**
    * @type {(port: MIDIPort) => port is MIDIInput}
@@ -16,10 +23,6 @@ const setupMidiPorts = (midiMessageListener) => {
    * @type {(port: MIDIPort) => port is MIDIOutput}
    */
   const isMIDIOutput = (port) => port.type === "output";
-  /**
-   * @type {MIDIOutput[]}
-   */
-  const selectedMidiOutputPorts = [];
   /**
    * @param {MIDIOutput} port
    */
@@ -64,10 +67,11 @@ const setupMidiPorts = (midiMessageListener) => {
       checkboxes.get(port)?.closest("label")?.remove();
     },
   };
-  navigator.requestMIDIAccess({
-    sysex: true,
-    software: false,
-  }).then(access => {
+  /**
+   * @param {{ sysex: boolean, software: boolean }} options 
+   * @returns 
+   */
+  const requestMIDIAccess = (options) => navigator.requestMIDIAccess(options).then(access => {
     access.inputs.forEach(checkboxes.add);
     access.outputs.forEach(checkboxes.add);
     access.addEventListener("statechange", ({ port }) => {
@@ -80,10 +84,25 @@ const setupMidiPorts = (midiMessageListener) => {
           break;
       }
     });
-    midiPortsElement.removeAttribute("style"); // Remove style="display: none;" to show MIDI ports section
-    midiPortsElement.previousElementSibling?.removeAttribute("style"); // Remove style="display: none;" of the previous <hr> element
-  }).catch(msg => {
-    alert(msg);
+    return access;
+  });
+  /** @type {MIDIAccess | undefined} */
+  let midiAccess;
+  const midiPortsDetailsElement = /** @type {HTMLDetailsElement | null} */ (document.getElementById('midi_ports_details'));
+  midiPortsDetailsElement?.addEventListener("toggle", () => {
+    if( midiAccess || !midiPortsDetailsElement.open ) {
+      return;
+    } 
+    requestMIDIAccess({
+      sysex: true,
+      software: false,
+    }).then(access => {
+      midiAccess = access;
+      midiPortsElement.removeAttribute("style"); // Remove style="display: none;" to show MIDI ports section
+    }).catch(msg => {
+      alert(msg);
+      midiPortsDetailsElement.open = false;
+    });
   });
   return selectedMidiOutputPorts;
 };

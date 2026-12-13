@@ -233,14 +233,14 @@
 	:has(> .shift_button_line) {
 		width: 200px;
 	}
-	summary {
+	#shift_button_details {
+		width: 410px;
+	}
+	#shift_button_details summary {
 	  margin: 0.25em;
 	  width: fit-content;
 	}
-	details {
-	  width: 410px;
-	}
-	details > div {
+	#shift_button_details > div {
 	  margin-left: 1em;
 	  margin-right: 0.5em;
 	}
@@ -318,6 +318,9 @@
 	#midi_ports {
 		display: flex;
 		align-items: flex-start;
+		border: 1px solid;
+		border-radius: 4px;
+		padding: 4px;
 	}
 	#midi_ports > * {
 		display: flex;
@@ -520,7 +523,7 @@
     <div id="lyrics_box">
       <span id="past_lyrics"></span><span id="lyrics"></span>
     </div>
-    <details>
+    <details id="shift_button_details">
       <summary>7 M7 6 -5 aug add9</summary>
       <div>
         <div id="shift_button_container">
@@ -707,31 +710,35 @@
         <input id="releaseTime" type="range" value="0.2" min="0" max="2" step="0.01"/>
       </div>
     </div>
-	<hr style="display: none;"/>
-    <div id="midi_ports" style="display: none;">
-      <div id="midi_input">
-        <span class="midi_in_out_label">
-          <img alt="MIDI IN" title="MIDI IN" src="image/midi.svg" height="32"/>MIDI IN
-        </span>
-      </div>
-      <div id="midi_output">
-        <span class="midi_in_out_label">
-          <img alt="MIDI OUT" title="MIDI OUT" src="image/midi.svg" height="32"/>MIDI OUT
-        </span>
-      </div>
-    </div>
-    <hr/>
-    <div id="WebMidiLink">
-      <div>
-        <a href="https://www.g200kg.com/en/docs/webmidilink/" target="_blank">WebMidiLink</a> OUT
-      </div>
-      <div id="WebMidiLinkUrlForm">
-        <label for="WebMidiLinkUrl">URL</label>
-        <input id="WebMidiLinkUrl" type="url"/>
-        <button id="LoadWebMidiLinkUrl">Load</button>
-      </div>
-      <iframe id="WebMidiLinkSynth"></iframe>
-    </div>
+	<hr/>
+	<details id="midi_ports_details">
+		<summary>
+			<img alt="" src="image/midi.svg" height="16"/>
+			MIDI IN/OUT
+		</summary>
+		<div id="midi_ports" style="display: none;">
+			<div id="midi_input">
+				<span class="midi_in_out_label">
+				<img alt="MIDI IN" title="MIDI IN" src="image/midi.svg" height="32"/>MIDI IN
+				</span>
+			</div>
+			<div id="midi_output">
+				<span class="midi_in_out_label">
+				<img alt="MIDI OUT" title="MIDI OUT" src="image/midi.svg" height="32"/>MIDI OUT
+				</span>
+			</div>
+		</div>
+	</details>
+	<details>
+		<summary>WebMidiLink OUT</summary>
+		<div id="WebMidiLinkUrlForm">
+			<label for="WebMidiLinkUrl">URL</label>
+			<input id="WebMidiLinkUrl" type="url"/>
+			<button id="LoadWebMidiLinkUrl">Load</button>
+			<a href="https://www.g200kg.com/en/docs/webmidilink/" target="_blank">Introduction</a>
+		</div>
+		<iframe id="WebMidiLinkSynth"></iframe>
+	</details>
   </div>
 </div>
 <hr/>
