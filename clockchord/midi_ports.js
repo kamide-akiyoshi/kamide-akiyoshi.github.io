@@ -98,7 +98,9 @@ const setupMidiPorts = (midiMessageListener) => {
       software: false,
     }).then(access => {
       midiAccess = access;
-      midiPortsElement.removeAttribute("style"); // Remove style="display: none;"
+      const cl = midiPortsElement.classList;
+      cl.remove("inactive");
+      cl.add("active");
     }).catch(msg => {
       alert(msg);
       midiPortsDetailsElement.open = false;

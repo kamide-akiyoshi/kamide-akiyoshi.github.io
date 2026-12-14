@@ -322,6 +322,9 @@
 		border-radius: 4px;
 		padding: 4px;
 	}
+	#midi_ports.inactive {
+		opacity: 0.5;
+	}
 	#midi_ports > * {
 		display: flex;
 		flex-direction: column;
@@ -716,7 +719,7 @@
 			<img alt="" src="image/midi.svg" height="16"/>
 			MIDI IN/OUT
 		</summary>
-		<div id="midi_ports" style="display: none;">
+		<div id="midi_ports" class="inactive">
 			<div id="midi_input">
 				<span class="midi_in_out_label"><img alt="" src="image/midi.svg" height="32"/>MIDI IN</span>
 			</div>
