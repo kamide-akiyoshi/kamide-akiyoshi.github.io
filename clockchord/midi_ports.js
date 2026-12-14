@@ -8,10 +8,10 @@ const setupMidiPorts = (midiMessageListener) => {
    */
   const selectedMidiOutputPorts = [];
   const midiPortsElement = document.getElementById('midi_ports');
-  if( ! midiPortsElement ) return {
-    selectedMidiOutputPorts,
-    requestMIDIAccess: () => Promise.reject("midi_ports element not found"),
-  };
+  if( ! midiPortsElement ) {
+    console.warn("Warning: No element with id 'midi_ports' found. MIDI IN/OUT port unavailable.");
+    return selectedMidiOutputPorts;
+  }
   if( ! window.isSecureContext ) {
     console.warn("Warning: Not in secure context - MIDI IN/OUT port unavailable. Please use HTTPS or localhost to use MIDI ports.");
   }
