@@ -67,25 +67,6 @@ const setupMidiPorts = (midiMessageListener) => {
       checkboxes.get(port)?.closest("label")?.remove();
     },
   };
-  /**
-   * @param {{ sysex: boolean, software: boolean }} options 
-   * @returns 
-   */
-  const requestMIDIAccess = (options) => navigator.requestMIDIAccess(options).then(access => {
-    access.inputs.forEach(checkboxes.add);
-    access.outputs.forEach(checkboxes.add);
-    access.addEventListener("statechange", ({ port }) => {
-      switch(port?.state) {
-        case "connected": // USB MIDI plugged
-          checkboxes.add(port);
-          break;
-        case "disconnected": // USB MIDI unplugged
-          checkboxes.remove(port);
-          break;
-      }
-    });
-    return access;
-  });
   /** @type {MIDIAccess | undefined} */
   let midiAccess;
   const midiPortsDetailsElement = /** @type {HTMLDetailsElement | null} */ (document.getElementById('midi_ports_details'));
@@ -93,10 +74,22 @@ const setupMidiPorts = (midiMessageListener) => {
     if( midiAccess || !midiPortsDetailsElement.open ) {
       return;
     } 
-    requestMIDIAccess({
+    navigator.requestMIDIAccess({
       sysex: true,
       software: false,
     }).then(access => {
+      access.inputs.forEach(checkboxes.add);
+      access.outputs.forEach(checkboxes.add);
+      access.addEventListener("statechange", ({ port }) => {
+        switch(port?.state) {
+          case "connected": // USB MIDI plugged
+            checkboxes.add(port);
+            break;
+          case "disconnected": // USB MIDI unplugged
+            checkboxes.remove(port);
+            break;
+        }
+      });
       midiAccess = access;
       const cl = midiPortsElement.classList;
       cl.remove("inactive");
