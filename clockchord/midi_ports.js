@@ -67,17 +67,28 @@ const setupMidiPorts = (midiMessageListener) => {
       checkboxes.get(port)?.closest("label")?.remove();
     },
   };
+  let isRequestingMIDIAccess = false;
   /** @type {MIDIAccess | undefined} */
   let midiAccess;
   const midiPortsDetailsElement = /** @type {HTMLDetailsElement | null} */ (document.getElementById('midi_ports_details'));
+  const midiPortErrorMessageElement = /** @type {HTMLParagraphElement | null} */ (document.getElementById('midi_port_error_message'));
+  midiPortsElement.remove();
+  midiPortErrorMessageElement?.remove();
   midiPortsDetailsElement?.addEventListener("toggle", () => {
-    if( midiAccess || !midiPortsDetailsElement.open ) {
+    if( !midiPortsDetailsElement.open ) {
+      midiPortErrorMessageElement?.remove();
       return;
-    } 
+    }
+    if( midiAccess || isRequestingMIDIAccess ) {
+      return;
+    }
+    isRequestingMIDIAccess = true;
     navigator.requestMIDIAccess({
       sysex: true,
       software: false,
     }).then(access => {
+      midiAccess = access;
+      midiPortsDetailsElement.appendChild(midiPortsElement);
       access.inputs.forEach(checkboxes.add);
       access.outputs.forEach(checkboxes.add);
       access.addEventListener("statechange", ({ port }) => {
@@ -90,13 +101,16 @@ const setupMidiPorts = (midiMessageListener) => {
             break;
         }
       });
-      midiAccess = access;
-      const cl = midiPortsElement.classList;
-      cl.remove("inactive");
-      cl.add("active");
     }).catch(msg => {
+      if( midiPortErrorMessageElement ) {
+        midiPortsDetailsElement.appendChild(midiPortErrorMessageElement);
+        midiPortErrorMessageElement.textContent = msg;
+        return;
+      }
       alert(msg);
       midiPortsDetailsElement.open = false;
+    }).finally(() => {
+      isRequestingMIDIAccess = false;
     });
   });
   return selectedMidiOutputPorts;

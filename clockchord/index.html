@@ -322,8 +322,9 @@
 		border-radius: 4px;
 		padding: 4px;
 	}
-	#midi_ports.inactive {
-		opacity: 0.5;
+	#midi_port_error_message {
+		padding-left: 1em;
+		color: red;
 	}
 	#midi_ports > * {
 		display: flex;
@@ -336,7 +337,7 @@
 	.midi_in_out_label {
 		display: inline-flex;
     	align-items: center;
-    	gap: 0.5em;
+    	gap: 0.25em;
 	}
 	#midi_channel {
 		margin-top: 2px;
@@ -719,12 +720,13 @@
 			<img alt="" src="image/midi.svg" height="16"/>
 			MIDI IN/OUT
 		</summary>
-		<div id="midi_ports" class="inactive">
+		<span id="midi_port_error_message"></span>
+		<div id="midi_ports">
 			<div id="midi_input">
-				<span class="midi_in_out_label"><img alt="" src="image/midi.svg" height="32"/>MIDI IN</span>
+				<span class="midi_in_out_label"><img alt="" src="image/midi.svg" height="24"/>MIDI IN</span>
 			</div>
 			<div id="midi_output">
-				<span class="midi_in_out_label"><img alt="" src="image/midi.svg" height="32"/>MIDI OUT</span>
+				<span class="midi_in_out_label"><img alt="" src="image/midi.svg" height="24"/>MIDI OUT</span>
 			</div>
 		</div>
 	</details>
