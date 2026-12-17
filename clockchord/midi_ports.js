@@ -72,6 +72,7 @@ const setupMidiPorts = (midiMessageListener) => {
   let midiAccess;
   const midiPortsDetailsElement = /** @type {HTMLDetailsElement | null} */ (document.getElementById('midi_ports_details'));
   const midiPortErrorMessageElement = document.getElementById('midi_port_error_message');
+  const midiPortsStatusElement = document.getElementById('midi_ports_status');
   midiPortsElement.remove();
   midiPortErrorMessageElement?.remove();
   midiPortsDetailsElement?.addEventListener("toggle", () => {
@@ -88,6 +89,7 @@ const setupMidiPorts = (midiMessageListener) => {
       software: false,
     }).then(access => {
       midiAccess = access;
+      midiPortsStatusElement?.classList.add("active");
       midiPortsDetailsElement.appendChild(midiPortsElement);
       access.inputs.forEach(checkboxes.add);
       access.outputs.forEach(checkboxes.add);
