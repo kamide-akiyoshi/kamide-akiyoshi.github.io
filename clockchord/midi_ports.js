@@ -29,29 +29,29 @@ const setupMidiPorts = (midiMessageListener) => {
   const midiPortsElement = midiPortsDetailsElement?.querySelector("#midi_ports");
   const midiInputElement = midiPortsElement?.querySelector("#midi_input");
   const midiOutputElement = midiPortsElement?.querySelector("#midi_output");
-  const createCheckboxOf = (/** @type {MIDIPort} */ port) => {
+  const appendPortCheckbox = (/** @type {MIDIPort} */ port, /** @type {Element} */ parentElement) => {
     const cb = document.createElement("input");
     cb.type = "checkbox";
+    cb.value = port.id;
     const label = document.createElement("label");
     label.appendChild(cb);
-    const manufacturerText = port.manufacturer ? ` (${port.manufacturer})` : "";
-    label.appendChild(document.createTextNode(`${port.name}${manufacturerText}`));
-    return { cb, label };
+    const m = port.manufacturer;
+    const paren = m ? ` (${m})` : "";
+    label.appendChild(document.createTextNode(`${port.name}${paren}`));
+    parentElement.appendChild(label);
+    return cb;
   };
-  const checkboxes = {
+  const portCheckboxes = {
     /** @type {(port: MIDIPort) => HTMLInputElement | null} */
     get: (port) => midiPortsElement?.querySelector(`input[value="${port.id}"]`) ?? null,
     /** @param {MIDIPort} port */
     add: (port) => {
-      if( checkboxes.get(port) ) { // Already added
+      if( portCheckboxes.get(port) ) { // Already added
         return;
       }
       if( isMIDIInput(port) ) {
         if( midiInputElement ) {
-          const { cb, label } = createCheckboxOf(port);
-          midiInputElement.appendChild(label);
-          cb.name = "midi_input";
-          cb.value = port.id;
+          const cb = appendPortCheckbox(port, midiInputElement);
           cb.addEventListener("change", () => {
             cb.checked ?
               port.addEventListener("midimessage", midiMessageListener) :
@@ -62,10 +62,7 @@ const setupMidiPorts = (midiMessageListener) => {
         }
       } else if( isMIDIOutput(port) ) {
         if( midiOutputElement ) { 
-          const { cb, label } = createCheckboxOf(port);
-          midiOutputElement?.appendChild(label);
-          cb.name = "midi_output";
-          cb.value = port.id;
+          const cb = appendPortCheckbox(port, midiOutputElement);
           cb.addEventListener("change", () => {
             cb.checked ? selectedMidiOutputPorts.push(port) : removeOutputPort(port);
           });
@@ -85,7 +82,7 @@ const setupMidiPorts = (midiMessageListener) => {
       } else {
         console.warn(`Warning: Unknown MIDI port type ${port.type} for ${port.name}`);
       }
-      checkboxes.get(port)?.closest("label")?.remove();
+      portCheckboxes.get(port)?.closest("label")?.remove();
     },
   };
   let isRequestingMIDIAccess = false;
@@ -111,15 +108,15 @@ const setupMidiPorts = (midiMessageListener) => {
       midiAccess = access;
       midiPortsStatusElement?.classList.add("active");
       midiPortsElement && midiPortsDetailsElement.appendChild(midiPortsElement);
-      access.inputs.forEach(checkboxes.add);
-      access.outputs.forEach(checkboxes.add);
+      access.inputs.forEach(portCheckboxes.add);
+      access.outputs.forEach(portCheckboxes.add);
       access.addEventListener("statechange", ({ port }) => {
         switch(port?.state) {
           case "connected": // USB MIDI plugged
-            checkboxes.add(port);
+            portCheckboxes.add(port);
             break;
           case "disconnected": // USB MIDI unplugged
-            checkboxes.remove(port);
+            portCheckboxes.remove(port);
             break;
         }
       });
