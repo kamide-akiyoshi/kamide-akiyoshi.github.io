@@ -93,18 +93,22 @@ const setupMidiPorts = (midiMessageListener) => {
   midiPortsElement?.remove();
   midiPortErrorMessageElement?.remove();
   midiPortsDetailsElement?.addEventListener("toggle", () => {
-    if( !midiPortsDetailsElement.open ) {
+    if( !midiPortsDetailsElement.open ) { // After closed
+      // Clean up the error message from requestMIDIAccess() if it was displayed
       midiPortErrorMessageElement?.remove();
       return;
     }
+    // After opened
     if( midiAccess || isRequestingMIDIAccess ) {
+      // Already MIDI access granted, or requesting, so do not request again
       return;
     }
-    isRequestingMIDIAccess = true;
+    // Go to request MIDI access
+    isRequestingMIDIAccess = true; // Prevent multiple requests
     navigator.requestMIDIAccess({
       sysex: true,
       software: false,
-    }).then(access => {
+    }).then(access => { // Granted
       midiAccess = access;
       midiPortsStatusElement?.classList.add("active");
       midiPortsElement && midiPortsDetailsElement.appendChild(midiPortsElement);
@@ -120,7 +124,7 @@ const setupMidiPorts = (midiMessageListener) => {
             break;
         }
       });
-    }).catch(msg => {
+    }).catch(msg => { // Denied
       if( midiPortErrorMessageElement ) {
         midiPortsDetailsElement.appendChild(midiPortErrorMessageElement);
         midiPortErrorMessageElement.textContent = msg;
