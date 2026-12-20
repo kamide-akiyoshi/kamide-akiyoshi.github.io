@@ -5,7 +5,7 @@ const activateChordButton = (buttonCanvas, dial, onSongReady) => {
   const searchParams = new URLSearchParams(window.location.search);
   const pianokeyboard = new PianoKeyboard(
     setupToneIndicatorCanvas(dial, keySignatureSelector),
-    (...key) => keySignatureSelector.parse(key),
+    (key) => keySignatureSelector.parse(key),
     setupBeatCanvas(dial, keySignatureSelector)?.drawBeat,
     onSongReady,
     searchParams
