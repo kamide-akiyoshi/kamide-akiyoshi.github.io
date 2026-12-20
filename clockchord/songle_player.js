@@ -319,11 +319,6 @@ const setupSongle = (
     songStartAt: searchParams.get("at"),
     songAutoPlay: searchParams.get("autoplay"),
     songAutoLoop: searchParams.get("loop"),
-    // Songle Widget API revisions (0 = latest)
-    // When omitted, the latest revision may not be used (Songle Widget's bug ?), so explicitly set to "0" to use the latest revision.
-    dataApiBeatRevision: "0",
-    dataApiChordRevision: "0",
-    dataApiChorusRevision: "0",
   };
   loadButton?.addEventListener("click", () => {
     if( !urlInput.reportValidity() ) {
