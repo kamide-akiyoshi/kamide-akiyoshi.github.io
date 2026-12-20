@@ -1,7 +1,7 @@
 
 const setupKeySignatureSelector = () => {
-  const selectElement = document.getElementById('keyselect') || {};
-  const minorElement = document.getElementById('minor') || {};
+  const selectElement = /** @type {HTMLSelectElement} */ (document.getElementById('keyselect') || {});
+  const minorElement = /** @type {HTMLInputElement} */ (document.getElementById('minor') || {});
   const enharmonicButton = document.getElementById('enharmonic');
   const keySignatureSelector = {
     get numberOfSharps() { 
@@ -27,6 +27,10 @@ const setupKeySignatureSelector = () => {
       minorElement.checked = value;
       this.onChange?.();
     },
+    /**
+     * Parses a key signature value and updates the selector accordingly.
+     * @param {[number, boolean] | string | Music.Chord} value 
+     */
     parse(value) {
       if( Array.isArray(value) ) {
         const [hour, minor] = value;
@@ -52,7 +56,7 @@ const setupKeySignatureSelector = () => {
   };
   minorElement.addEventListener?.('change', () => keySignatureSelector.onChange?.());
   if( selectElement.addEventListener ) {
-    const option0 = selectElement.querySelector("option");
+    const option0 = /** @type {HTMLOptionElement} */ (selectElement.querySelector("option") || {});
     for( let hour = -7; hour <= 7; hour++ ) {
       const option = hour === 0 ? option0 : option0.cloneNode();
       option.value = hour;

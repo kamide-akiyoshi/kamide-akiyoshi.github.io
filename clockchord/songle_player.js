@@ -3,7 +3,13 @@
  * @typedef {SongKeyChange[] & {handleBeatPlay: (position: number) => void, handleSeek: (position: number) => void}} SongKeyTimeline
  * @typedef {HTMLDivElement & {setSongKeyTimeline: (songKeyTimeline?: SongKeyTimeline, duration?: number) => void}} SongKeyTimelineElement
  */
-const setupSongle = (chordView, onChangeKey, onChangeBeat, onReady, searchParams) => {
+const setupSongle = (
+  chordView,
+  /** @type {(key: string) => void} */ onChangeKey,
+  /** @type {(beat: number, numerator: number) => void} */ onChangeBeat,
+  /** @type {() => void} */ onReady,
+  /** @type {URLSearchParams} */ searchParams
+) => {
   const widgetParent = document.getElementById("EmbeddedSongle");
   if( !widgetParent ) {
     alert("No container element found to embed Songle Widget");
@@ -11,15 +17,12 @@ const setupSongle = (chordView, onChangeKey, onChangeBeat, onReady, searchParams
   }
   const HTTPS_URL_PREFIX = "https://";
   const SONGLE_SONG_URL_PREFIX = `${HTTPS_URL_PREFIX}songle.jp/songs/`;
-  /** @type {HTMLInputElement | null} */
-  const urlInput = document.getElementById("SongleUrl");
-  /** @type {HTMLInputElement | null} */
-  const songKeyInput = document.getElementById("SongleKeySig");
-  /** @type {HTMLButtonElement | null} */
-  const loadButton = document.getElementById("LoadSongleUrl");
+  
+  const urlInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleUrl"));
+  const songKeyInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleKeySig"));  
+  const loadButton = /** @type {HTMLButtonElement | null} */ (document.getElementById("LoadSongleUrl"));
   const errorMessageElement = document.getElementById("SongleErrorMessage");
-  /** @type {SongKeyTimelineElement | null} */
-  const keyTimelineElement = document.getElementById("SongleKeyTimeline");
+  const keyTimelineElement = /** @type {SongKeyTimelineElement | null} */ (document.getElementById("SongleKeyTimeline"));
   const currentStatusBar = document.getElementById("songleCurrent");
   const songleVolume = document.getElementById("songleVolume");
   const positionElement = document.getElementById("songlePosition");
@@ -27,8 +30,7 @@ const setupSongle = (chordView, onChangeKey, onChangeBeat, onReady, searchParams
   const tempoElement = document.getElementById("songleTempo");
   const bpmElement = tempoElement?.querySelector(".bpm");
   const chordElement = document.getElementById("songleChord");
-  /** @type {HTMLInputElement | null} */
-  const autoChordPlayCheckbox = document.getElementById("autoChordPlay");
+  const autoChordPlayCheckbox = /** @type {HTMLInputElement | null} */ (document.getElementById("autoChordPlay"));
   autoChordPlayCheckbox?.addEventListener("change", () => {
     autoChordPlayCheckbox.checked ? chordView.clear() : chordView.stop();
   });

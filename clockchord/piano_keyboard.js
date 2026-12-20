@@ -674,7 +674,13 @@ const PianoKeyboard = class {
     keyboard.addEventListener('focus', () => pcKey.showBindings(leftEnd.noteC, true));
     keyboard.addEventListener('blur', () => pcKey.showBindings(leftEnd.noteC, false));
   };
-  constructor(toneIndicatorCanvas, onChangeKey, onChangeBeat, onReady, searchParams) {
+  constructor(
+    toneIndicatorCanvas,
+    /** @type {((key: string) => void) & ((key: number, minor: boolean) => void)} */ onChangeKey,
+    /** @type {(position: number) => void} */ onChangeBeat,
+    /** @type {() => void} */ onReady,
+    /** @type {URLSearchParams} */ searchParams
+  ) {
     this.toneIndicatorCanvas = toneIndicatorCanvas;
     const createVelocitySlider = () => {
       const velocitySlider = document.getElementById('velocity') ?? { value: 64 };

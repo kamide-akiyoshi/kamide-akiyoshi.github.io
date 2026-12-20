@@ -458,7 +458,7 @@ const setupMidiSequencer = (parseMidiSequence, sendMidiMessage, onChangeKey, onC
         }
         break;
       case 0x59:
-        onChangeKey?.([event.keySignature, event.minor]);
+        onChangeKey?.(event.keySignature, event.minor);
         break;
       default:
         if( "text" in event ) {
