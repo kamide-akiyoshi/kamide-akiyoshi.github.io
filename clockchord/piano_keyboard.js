@@ -676,7 +676,7 @@ const PianoKeyboard = class {
   };
   constructor(
     toneIndicatorCanvas,
-    /** @type {((key: string) => void) & (([key: number, minor: boolean] => void))} */ onChangeKey,
+    /** @type {((key: string) => void) & (([key: number, minor: boolean]) => void)} */ onChangeKey,
     /** @type {(beat: number, numerator: number) => void} */ onChangeBeat,
     /** @type {() => void} */ onReady,
     /** @type {URLSearchParams} */ searchParams
