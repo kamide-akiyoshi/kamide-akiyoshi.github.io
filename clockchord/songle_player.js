@@ -99,9 +99,8 @@ const setupSongle = (
    */
   /**
    * @param {string} songUrl
-   * @returns {Promise<ChordProgressionEntry[] | undefined>}
    */
-  const fetchChordProgression = async (songUrl) => {
+  const fetchChordProgression = async (/** @type {string} */ songUrl) => {
     const chordJsonUrl = `https://widget.songle.jp/api/v1/song/chord.json?url=${songUrl}`;
     try {
       const response = await fetch(chordJsonUrl);
@@ -110,19 +109,15 @@ const setupSongle = (
         console.error(`Failed to fetch chord progression from ${chordJsonUrl}: ${httpErrorMessage}`);
         return;
       }
-      /** @type {{ chords: ChordProgressionEntry[] }} */
-      const { chords } = await response.json();
+      const { chords } = /** @type {{ chords: ChordProgressionEntry[] }} */ (await response.json());
       return chords;
     } catch (error) {
       console.error(`Failed to fetch chord progression from ${chordJsonUrl}:`, error);
       return;
     }
   };
-  /**
-   * @param {ChordProgressionEntry[]} chordProgression
-   * @returns {string | undefined}
-   */
-  const inferSongKeyByChordProgression = (chordProgression) => {
+  /** @returns {string | undefined} */
+  const inferSongKeyByChordProgression = (/** @type {ChordProgressionEntry[]} */ chordProgression) => {
     const durationPairs = chordProgression?.reduce((pairs, chord) => {
       const { name, duration } = chord;
       const { hasValue, hour, isMinor } = new Music.Chord(name);
@@ -162,7 +157,7 @@ const setupSongle = (
     300: "Song file (mp3) download failed",
   };
   /** @param {string} apiKey @param {number} status */
-  const showSongleError = (apiKey, status) => {
+  const showSongleError = (/** @type {string} */ apiKey, /** @type {number} */ status) => {
     const message = `Songle error ${status} : ${songleErrorMessages[status] ?? "Unknown error"}`;
     console.error(`${message} (Widget API key = "${apiKey}")`);
     showError(message);
