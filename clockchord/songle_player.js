@@ -97,9 +97,6 @@ const setupSongle = (
    *  name: string,
    * }} ChordProgressionEntry
    */
-  /**
-   * @param {string} songUrl
-   */
   const fetchChordProgression = async (/** @type {string} */ songUrl) => {
     const chordJsonUrl = `https://widget.songle.jp/api/v1/song/chord.json?url=${songUrl}`;
     try {
