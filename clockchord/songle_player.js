@@ -95,7 +95,7 @@ const setupSongle = (
    *  start: number,
    *  duration: number,
    *  name: string,
-   * }} ChordProgressionEntry
+   * }} TimedChord
    */
   const fetchChordProgression = async (/** @type {string} */ songUrl) => {
     const chordJsonUrl = `https://widget.songle.jp/api/v1/song/chord.json?url=${songUrl}`;
@@ -106,7 +106,7 @@ const setupSongle = (
         console.error(`Failed to fetch chord progression from ${chordJsonUrl}: ${httpErrorMessage}`);
         return;
       }
-      const { chords } = /** @type {{ chords: ChordProgressionEntry[] }} */ (await response.json());
+      const { chords } = /** @type {{ chords: TimedChord[] }} */ (await response.json());
       return chords;
     } catch (error) {
       console.error(`Failed to fetch chord progression from ${chordJsonUrl}:`, error);
@@ -114,7 +114,7 @@ const setupSongle = (
     }
   };
   /** @returns {string | undefined} */
-  const inferSongKeyByChordProgression = (/** @type {ChordProgressionEntry[]} */ chordProgression) => {
+  const inferSongKeyByChordProgression = (/** @type {TimedChord[]} */ chordProgression) => {
     const durationPairs = chordProgression?.reduce((pairs, chord) => {
       const { name, duration } = chord;
       const { hasValue, hour, isMinor } = new Music.Chord(name);
