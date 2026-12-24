@@ -83,7 +83,7 @@ const activateChordButton = (buttonCanvas, dial, onSongReady) => {
           const { left, right, top, bottom } = canvas.getBoundingClientRect();
           const x = ( clientX - (left + right) / 2 ) / canvas.width;
           const y = ( clientY - (top + bottom) / 2 ) / canvas.height;
-          const r = Math.sqrt( x ** 2 + y ** 2 );
+          const r = Math.hypot( x, y );
           const br = dial.borderRadius;
           if( r > br[3] || r < br[0] ) return;
           canvas.focus();
