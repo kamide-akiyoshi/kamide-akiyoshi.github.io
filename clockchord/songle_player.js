@@ -70,25 +70,30 @@ const setupSongle = (
     };
     return timeline;
   };
-  keyTimelineElement && (keyTimelineElement.setSongKeyTimeline = (songKeyTimeline, duration) => {
-    while (keyTimelineElement.firstChild) {
-      keyTimelineElement.removeChild(keyTimelineElement.firstChild);
-    }
-    if (!songKeyTimeline) {
-      return;
-    }
-    // While duretion undetermined, avoid zero duration to calculate the timeline bar width correctly
-    const nonZeroDuration = duration ?? songKeyTimeline[songKeyTimeline.length - 1].position + 30000;
-    songKeyTimeline.forEach((t, i) => {
-      const { position, key } = t;
-      const endPosition = songKeyTimeline[i + 1]?.position ?? nonZeroDuration;
-      const element = document.createElement("div");
-      element.textContent = i ? key : `🔑${key}`;
-      element.classList.add("key");
-      element.style.width = `${(endPosition - position) / nonZeroDuration * 100}%`;
-      keyTimelineElement.appendChild(element);
+  if( keyTimelineElement ) {
+    keyTimelineElement.addEventListener("click", () => {
+      songKeyInput.parentNode.classList.toggle("closed");
     });
-  });
+    keyTimelineElement.setSongKeyTimeline = (songKeyTimeline, duration) => {
+      while (keyTimelineElement.firstChild) {
+        keyTimelineElement.removeChild(keyTimelineElement.firstChild);
+      }
+      if (!songKeyTimeline) {
+        return;
+      }
+      // While duretion undetermined, avoid zero duration to calculate the timeline bar width correctly
+      const nonZeroDuration = duration ?? songKeyTimeline[songKeyTimeline.length - 1].position + 30000;
+      songKeyTimeline.forEach((t, i) => {
+        const { position, key } = t;
+        const endPosition = songKeyTimeline[i + 1]?.position ?? nonZeroDuration;
+        const element = document.createElement("div");
+        element.textContent = i ? key : `🔑${key}`;
+        element.classList.add("key");
+        element.style.width = `${(endPosition - position) / nonZeroDuration * 100}%`;
+        keyTimelineElement.appendChild(element);
+      });
+    }
+  }
   /**
    * @typedef {{
    *  index: number,
@@ -126,7 +131,8 @@ const setupSongle = (
       return pairs;
     }, /** @type {Map<number, [number, number]>} */ (new Map()));
     if( ! durationPairs?.size ) {
-      return;
+      // Chord not found, so return C major as default
+      return Music.majorMinorTextOf(0);
     }
     console.info("Inferring song key from chord durations:",
       Array.from(durationPairs.entries()).map(([k, v]) => [k, ...v.map((d, i) => [`${Music.majorMinorTextOf(k, i)}`, d])].flat())
@@ -217,12 +223,8 @@ const setupSongle = (
       } else {
         const chordProgression = await fetchChordProgression(params.url);
         const inferredKeys = inferSongKeyByChordProgression(chordProgression);
-        if (inferredKeys) {
-          songKeyInput.value = inferredKeys;
-          keyTimelineElement.style.fontStyle = "italic";
-        } else {
-          songKeyInput.value = "";
-        }
+        songKeyInput.value = inferredKeys;
+        keyTimelineElement.style.fontStyle = "italic";
       }
     }
     const songKeyTimeline = toSongKeyTimeline(songKeyInput.value);

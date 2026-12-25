@@ -409,6 +409,9 @@
 		margin-top: 4px;
 		column-gap: 4px;
 	}
+	.SongleUrlFormLine:has(input#SongleKeySig).closed {
+		display: none;
+	}
 	#WebMidiLinkUrl, #SongleUrl, #SongleKeySig {
 		width: 100%;
 	}
@@ -588,15 +591,15 @@
         <div id="SongleKeyTimeline" class="key_timeline"></div>
       </div>
       <div id="SongleUrlForm">
+        <div class="SongleUrlFormLine closed">
+          <label for="SongleKeySig">Key</label>
+          <input id="SongleKeySig" type="text" name="key" title="Song key timeline (key,millisecond,key,ms,key,ms,key,…)"/>
+        </div>
         <div class="SongleUrlFormLine">
           <label for="SongleUrl">URL</label>
           <input id="SongleUrl" type="text" name="url" title="Song URL registered on Songle" required/>
-        </div>
-        <div class="SongleUrlFormLine">
-          <label for="SongleKeySig">Key</label>
-          <input id="SongleKeySig" type="text" name="key" title="Song key timeline (key,millisecond,key,ms,key,ms,key,…)"/>
           <button id="LoadSongleUrl">Load</button>
-		  <a id="songleSearchLink" href="search">🔍Search</a>
+		  <a id="songleSearchLink" href="search" target="_blank">🔍Search</a>
         </div>
       </div>
     </fieldset>
@@ -952,7 +955,7 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
 <li>転調があった場合、そのタイミングも登録しています。<ul>
 <li>これにより、転調のタイミングが来ると自動的に背景色がくるっと回転するようになります。</li>
 </ul></li></ul>
-<li>ClockChordのURL検索パラメータ、または画面からキーを指定した場合、それが最優先されます（詳細は後述）。</li>
+<li>ClockChordのURL検索パラメータからキーを指定した場合、転調地図よりも優先されます。</li>
 </ol>
 <h4>Songle登録曲の検索</h4>
 <p><a href="search">🔍Search</a> のリンクをクリックすると、検索ページ（ClockChord Songle Search）が開きます。
@@ -964,14 +967,15 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
 	<li>再生数、編集数、YouTubeに絞った検索結果など、Songle上でしか参照できない情報をチェックしたいときに活用してください。</li>
 </ul></li></ul>
 <h4>楽曲URLを指定して開く</h4>
-<p>Songleに登録されている楽曲のURLを指定して Songle Widget を開くには、Songle player の枠に下記の値を入力して[Load]ボタンをクリックします。</p>
-<ol>
-<li>曲のURL<ul>
+<p>Songleに登録されている楽曲のURLを指定して Songle Widget を開くには、Songle player にURLを入力して[Load]ボタンをクリックします。</p>
+<ul>
   <li>https://songle.jp/songs/<span class="song_url">楽曲URL</span> の形式のままでも、<span class="song_url">楽曲URL</span> の部分だけでも受け付けます。</li>
   <li>% でエンコードされたままでも自動的にデコードされます。</li>
-</ul></li>
-<li>曲のキー（例：B♭、F♯m など）<ul>
-  <li>省略した場合、別の手段でキーの特定を試みます（優先順位は前述の通りです）。</li>
+</ul>
+<h4>転調地図の一時的な変更</h4>
+<p>転調地図をクリックすると、転調地図を編集できる入力フィールドが現れます。編集して[Load]ボタンをクリックすると、転調地図を一時的に変更できます。
+</p>
+<ul>
   <li>フラットやシャープとして使える文字<ul>
     <li>フラット：♭ b
     <li>シャープ：♯ #
@@ -985,11 +989,8 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
       <li>可読性の観点から、通常は音名で指定することをおすすめします。</li>
     </ul></li>
   </ul></li>
-</ul></li>
-</ol>
-<h4>転調がある場合のキーの指定方法</h4>
-<p>入力したキーに追加で、転調位置（ミリ秒[ms]単位）、転調先のキー、この2つを交互にカンマ区切りで指定します。
-</p>
+</ul>
+<p>転調がある場合、入力したキーに追加で、転調位置（ミリ秒[ms]単位）、転調先のキー、この2つを交互にカンマ区切りで指定します。</p>
 <p>例：Dm,123456,Bb,234567,F#m</p>
 <ul>
 <li>開始時のキー：Dm</li>
@@ -1001,11 +1002,11 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
 </p>
 <p><strong>【注意点】2026年11月頃から、<a
 	 href="https://x.com/akiyoshi_kamide/status/2124076669371830385" target="_blank"
-	 >Songle上で訂正した内容が Songle Widget に即座に反映されない問題が発生しています</a
+	 >Songle上で訂正した音楽地図が Songle Widget では即座に反映されないという問題が発生しています</a
 	></strong>（Songle本体には即座に反映されるのに…）。
-APIのHTTPヘッダー調べてみたところ、<strong>SongleのAPIがCloudFront経由になり、最大24時間のCDNキャッシュが効くようになった</strong>ことが原因と判明しました。
+APIのHTTPヘッダー調べてみたところ、どうやらSongleのAPIがCloudFront経由になったようで、<strong>最大24時間のCDNキャッシュが効くようになったのが原因</strong>と判明しました。
 このため、ブラウザのキャッシュ削除やスーパーリロードを行っても効果はなく、サーバー側のキャッシュ期限（最大24時間）が切れるまで待つしかありません。
-これでは不便なので、Songle Widget 側での対策が望まれます。
+これでは訂正後の音楽地図を、その場ですぐにClockChordで再生して検証できず、不便です。Songle Widget 側での対策が望まれます。
 </p>
 <h4>手動でコード演奏したくなったら</h4>
 <p>Songleで視覚的にコード進行を覚えたので、今度は自分でコード演奏してみたい! …と思ったら、文字盤左下にある Auto のチェックを外してみましょう。Songle Widgetによるコード演奏が止まり、自分で曲に合わせてコード演奏できるようになります。
