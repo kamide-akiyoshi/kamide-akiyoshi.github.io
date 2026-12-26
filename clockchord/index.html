@@ -24,25 +24,26 @@
 <script src="./circle_of_5ths_clock_chord.js"></script>
 <script>new CircleOfFifthsClock();</script>
 <style>
-	#theme_select {
+	#theme_checkbox {
 		right: 4px;
 		top: 4px;
+		border-radius: 50%;
+		font-size: 1.8rem;
+		line-height: 1.4em;
+		background-color: #404040;
+		appearance: none;
 	}
-	#theme_select input[type="radio"] {
-		opacity: 0;
-		position: fixed;
+	#theme_checkbox:focus-visible {
+		outline-offset: 2px;
 	}
-	#theme_select label {
-		font-size: medium;
-	}
-	#theme_select label:has(input:focus) {
-		outline-style: auto;
-	}
-	#theme_select label[for="theme_light"] {
+	#theme_checkbox:checked {
 		background-color: white;
 	}
-	#theme_select label[for="theme_dark"] {
-		background-color: #404040;
+	#theme_checkbox:before {
+		content: "🌛";
+	}
+	#theme_checkbox:checked:before {
+		content: "🌞";
 	}
 	h1,h2,h3 { color:#FF6633; background-color:#FFFF99; }
 	dt { font-weight: bold; }
@@ -492,10 +493,7 @@
       <canvas id="circleOfFifthsClockCanvas" class="circle" width="400" height="400"></canvas>
       <canvas id="circleOfFifthsClockChordButtonCanvas" class="circle disable_selection chord-tap" width="400" height="400" tabindex="0"></canvas>
       <span id="center_chord" class="disable_selection chord-tap"></span>
-      <div id="theme_select">
-        <label for="theme_light" aria-label="Light" title="Light"><input type="radio" id="theme_light" name="theme" value="light" checked></input>🌞</label>
-        <label for="theme_dark" aria-label="Dark" title="Dark"><input type="radio" id="theme_dark" name="theme" value="dark"></input>🌛</label>
-      </div>
+      <input type="checkbox" id="theme_checkbox" aria-label="Dark/Light" title="Dark/Light"></input>
       <div id="autoChordPlayContainer" title="Auto chord play by Songle Widget">
         <input id="autoChordPlay" type="checkbox" checked
           aria-label="Auto chord play by Songle Widget"

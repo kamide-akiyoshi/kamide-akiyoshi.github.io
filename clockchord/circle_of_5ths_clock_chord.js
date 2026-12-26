@@ -571,31 +571,36 @@ const CircleOfFifthsClock = class {
         osdc.width = width;
         osdc.height = height;
       }
-      const darkModeSelect = document.getElementById('theme_select');
-      if( darkModeSelect ) {
-        Object.defineProperty(darkModeSelect, 'value', {
-          set: (value) => {
-            darkModeSelect.querySelector(`input[value="${value}"]:not(:checked)`)?.click();
+      const darkModeCheckbox = document.getElementById('theme_checkbox');
+      if( darkModeCheckbox ) {
+        Object.defineProperty(darkModeCheckbox, 'value', {
+          set: (newValue) => {
+            if(
+              newValue === 'light' && darkModeCheckbox?.checked ||
+              newValue === 'dark' && !darkModeCheckbox?.checked
+            ) {
+              darkModeCheckbox.click();
+            }
           },
-          get: () => darkModeSelect.querySelector('input:checked')?.value,
+          get: () => darkModeCheckbox?.checked ? 'dark' : 'light',
         });
-        darkModeSelect.addEventListener('change', (event) => {
-          dial.theme = event.target.value;
+        darkModeCheckbox.addEventListener('change', (event) => {
+          dial.theme = event.target.checked ? 'dark' : 'light';
           hands.draw();
         });
       }
       const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       const setSystemTheme = () => {
         const systemTheme = darkModeMediaQuery.matches ? 'dark' : 'light';
-        darkModeSelect && (darkModeSelect.value = systemTheme);
+        darkModeCheckbox && (darkModeCheckbox.checked = systemTheme === 'dark');
         dial.theme = systemTheme;
         hands.draw();
       };
       darkModeMediaQuery.addEventListener('change', setSystemTheme);
-      if( darkModeSelect ) {
+      if( darkModeCheckbox ) {
         // Restore the currently selected theme display when page back
         window.addEventListener("pageshow", () => {
-          dial.theme = darkModeSelect.value;
+          dial.theme = darkModeCheckbox.value;
           hands.draw();
         });
       }
@@ -605,7 +610,7 @@ const CircleOfFifthsClock = class {
           chordButtonCanvas,
           dial,
           () => {
-            darkModeSelect.value = "dark";
+            darkModeCheckbox.value = "dark";
           }
         );
       }
