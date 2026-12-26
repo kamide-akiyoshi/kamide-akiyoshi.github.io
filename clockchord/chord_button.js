@@ -1,5 +1,6 @@
 
 const activateChordButton = (buttonCanvas, dial, onSongReady) => {
+  dial.backgroundMode = "pie";
   dial.keySignatureTextAt0 = 'key/sus4';
   const keySignatureSelector = setupKeySignatureSelector();
   const searchParams = new URLSearchParams(window.location.search);

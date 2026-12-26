@@ -24,23 +24,9 @@
 <script src="./circle_of_5ths_clock_chord.js"></script>
 <script>new CircleOfFifthsClock();</script>
 <style>
-	#background_mode_select {
-		right: 20px;
-		top: 3px;
-	}
-	#background_mode_select input[type="radio"] {
-		opacity: 0;
-		position: fixed;
-	}
-	#background_mode_select label {
-		font-size: medium;
-	}
-	#background_mode_select label:has(input:focus) {
-		outline-style: auto;
-	}
 	#theme_select {
 		right: 4px;
-		top: 32px;
+		top: 4px;
 	}
 	#theme_select input[type="radio"] {
 		opacity: 0;
@@ -506,17 +492,13 @@
       <canvas id="circleOfFifthsClockCanvas" class="circle" width="400" height="400"></canvas>
       <canvas id="circleOfFifthsClockChordButtonCanvas" class="circle disable_selection chord-tap" width="400" height="400" tabindex="0"></canvas>
       <span id="center_chord" class="disable_selection chord-tap"></span>
-      <div id="background_mode_select">
-        <label for="bg_pie" aria-label="Pie" title="Pie"><input type="radio" id="bg_pie" name="background_mode" value="pie" checked></input>🪭</label>
-        <label for="bg_donut" aria-label="Donut" title="Donut"><input type="radio" id="bg_donut" name="background_mode" value="donut"></input>⭕</label>
-      </div>
       <div id="theme_select">
         <label for="theme_light" aria-label="Light" title="Light"><input type="radio" id="theme_light" name="theme" value="light" checked></input>🌞</label>
         <label for="theme_dark" aria-label="Dark" title="Dark"><input type="radio" id="theme_dark" name="theme" value="dark"></input>🌛</label>
       </div>
-      <div id="autoChordPlayContainer" title="Auto chord play by Songle">
+      <div id="autoChordPlayContainer" title="Auto chord play by Songle Widget">
         <input id="autoChordPlay" type="checkbox" checked
-          aria-label="Auto chord play by Songle"
+          aria-label="Auto chord play by Songle Widget"
         ></input>Auto
       </div>
       <div id="chord_text_box">
@@ -868,22 +850,25 @@
 <h3>表示スタイル選択</h3>
 <dl>
 <dt>ダークモード</dt>
-<dd>🌞Light / 🌛Darkのアイコンで明暗の切り替えができます。OSやブラウザの設定にも反応します。
+<dd>
+	<p>🌞Light / 🌛Darkのアイコンで明暗の切り替えができます。OSやブラウザの設定にも反応します。</p>
 </dd>
-<br/>
 <dt>文字盤の背景モード</dt>
-<dd>次の2種類から選べます。
+<dd>
+	<p>ClockChordの文字盤には下記2種類の背景モードがあり、コードボタンが有効かどうかに応じて自動的に切り替わります。</p>
 <dl>
 <dt>⭕Donut</dt>
 <dd>ドーナツモード - 3つのドーナツ状の領域（<span
  style="color: blue;">マイナー</span>、<span
  style="color: hotpink;">メジャー</span>、<span
  style="color: goldenrod;">sus4</span>）それぞれに色をつけるモードです。
-<a href="http://www.yk.rim.or.jp/~kamide/music/theory/" target="_blank">音楽理論のツボのページ</a>のように背景モードの選択肢を設置していない場合のデフォルトです。
+<a href="http://www.yk.rim.or.jp/~kamide/music/theory/" target="_blank">音楽理論のツボのページ</a
+	>など、コードボタンを持たない単なる五度圏時計の場合は、こちらのモードで表示されます。
 </dd>
 <dt>🪭Pie</dt>
-<dd>パイモード - 4等分したピザパイのような扇形の4つの領域それぞれに色をつけるモードです（当ページにおけるデフォルト）。
-MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時計回りの順で次のようになります。
+<dd>パイモード - 4等分したピザパイのような扇形の4つの領域それぞれに色をつけるモードです。
+	コードボタンが有効な場合はこちらのモードで表示されます。
+	MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時計回りの順で次のようになります。
 <ul>
 <li><span style="color: hotpink;">ピンク色</span> - その調でよく使う、ダイアトニックコード</li>
 <li><span style="color: goldenrod;">黄色</span> - <span
@@ -903,7 +888,7 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
 <h3>MIDI player</h3>
 <p>内蔵MIDIシーケンサーにより、MIDIファイルを選択して再生できます。
 </p>
-<p>MIDI player の枠にMIDIファイルをドラッグ＆ドロップ、または MIDI file ボタンからファイルを選択して読み込ませると、自動的に🌛ダークモード/🪭Pieモードになって再生されます。
+<p>MIDI player の枠にMIDIファイルをドラッグ＆ドロップ、または MIDI file ボタンからファイルを選択して読み込ませると、自動的に🌛ダークモードに切り替わった状態で再生されます。
 このモードにすると、まるでイルミネーションのようにトーンインジケーターが美しく光り輝き、その曲のコード進行を視覚的に実感できます。
 </p>
 <p>MIDIファイルに調号変更メタイベントが設定されていれば、再生時に所定のタイミングで自動的に調号選択が変更されます。
@@ -925,7 +910,7 @@ MIDI Chord Helperと同様、選んだ調号に応じて背景色が動き、時
  <a href="http://widget.songle.jp/" target="_blank">Songle Widget</a> で埋め込み再生できるプレーヤーです。
 </p>
 <p>再生すると、Songleの音楽地図に基づいてビート、コードの情報がClockChordに送信され、自動的にコードが鳴ります。</p>
-<p>MIDI再生時と同様、背景色が自動的に🌛ダークモード/🪭Pieモードに設定され、
+<p>MIDI再生時と同様、背景色が自動的に🌛ダークモードに設定され、
 まるでイルミネーションのようにトーンインジケータが時計の文字盤上で美しく光り輝き、視覚的にも「能動的音楽鑑賞」を楽しめます。
 キー（調）についても複数の手段で特定を試み、特定できた場合は表示に反映します。
 これにより、そのキーにおけるコードの役割が視覚的にわかるようになります。視覚と聴覚の相乗効果で感動し、鳥肌が立つかも知れませんw

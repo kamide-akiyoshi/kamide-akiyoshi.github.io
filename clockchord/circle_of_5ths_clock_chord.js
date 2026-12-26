@@ -592,29 +592,11 @@ const CircleOfFifthsClock = class {
         hands.draw();
       };
       darkModeMediaQuery.addEventListener('change', setSystemTheme);
-      const backgroundModeSelect = document.getElementById('background_mode_select');
-      if( backgroundModeSelect ) {
-        Object.defineProperty(backgroundModeSelect, 'value', {
-          set: (value) => {
-            backgroundModeSelect.querySelector(`input[value="${value}"]:not(:checked)`)?.click();
-          },
-          get: () => backgroundModeSelect.querySelector('input:checked')?.value,
-        });
-        backgroundModeSelect.addEventListener('change', (event) => {
-          dial.backgroundMode = event.target.value;
-        });
-        dial.backgroundMode = backgroundModeSelect.value;
-      }
-      if( darkModeSelect || backgroundModeSelect ) {
+      if( darkModeSelect ) {
         // Restore the currently selected theme display when page back
         window.addEventListener("pageshow", () => {
-          if( darkModeSelect ) {
-            dial.theme = darkModeSelect.value;
-            hands.draw();
-          }
-          if( backgroundModeSelect ) {
-            dial.backgroundMode = backgroundModeSelect.value;
-          }
+          dial.theme = darkModeSelect.value;
+          hands.draw();
         });
       }
       const chordButtonCanvas = document.getElementById('circleOfFifthsClockChordButtonCanvas');
@@ -624,7 +606,6 @@ const CircleOfFifthsClock = class {
           dial,
           () => {
             darkModeSelect.value = "dark";
-            backgroundModeSelect.value = "pie";
           }
         );
       }
