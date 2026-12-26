@@ -1,12 +1,15 @@
 
 const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
-  const canvas = document.getElementById('circleOfFifthsClockToneIndicatorCanvas');
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('circleOfFifthsClockToneIndicatorCanvas'));
   const BASS_MAX_NOTE_NUMBER = 48;
   const { width, height } = canvas;
   const { center, borderRadius } = dial;
   const toneIndicating = Array.from({ length: 12 }, () => 0);
   const bassToneIndicating = [...toneIndicating];
-  const getColorOf = (hour, flatThreshold) => {
+  const getColorOf = (
+    /** @type {number} */ hour,
+    /** @type {number} */ flatThreshold
+  ) => {
     let offset = hour - keySignatureSelector?.numberOfSharps + 1; // min:-6, max:19 (when hour:0...11, keySignature:-7...7)
     if( offset < 0 ) offset += 12; else if ( offset >= 12 ) offset -= 12;
     return dial.themeColor.indicator[offset < 7 ? 1 : offset < flatThreshold ? 2 : 0];
@@ -29,6 +32,10 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     };
   });
   const context = canvas.getContext("2d");
+  if( !context ) {
+    console.error("Failed to get 2D context of the tone indicator canvas.");
+    return canvas;
+  }
   // Primitive drawers
   const drawRadial = (direction, startRadius, endRadius) => {
     context.beginPath();
@@ -53,9 +60,9 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     context.stroke();
   }
   // For best performance, Pre-calculate the frequently accessed radiuses
-  const average2 = (a, b) => (a + b) / 2;
-  const radiusOf = (rs, n) => rs[0] + (rs[1] - rs[0]) / n;
-  const shortRadiusesOf = (rs) => [rs[0], radiusOf(rs, 4)];
+  const average2 = (/** @type {number} */ a, /** @type {number} */ b) => (a + b) / 2;
+  const radiusOf = (/** @type {number[]} */ rs, /** @type {number} */ n) => rs[0] + (rs[1] - rs[0]) / n;
+  const shortRadiusesOf = (/** @type {number[]} */ rs) => [rs[0], radiusOf(rs, 4)];
   //minor
   const minorRadiuses = borderRadius.slice(0, 2);
   const minorShortRadiuses = shortRadiusesOf(minorRadiuses);
@@ -82,7 +89,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     drawArc(sus4CenterRadius, startDir.arc.angle, endDir.arc.angle);
   };
   const tritoneArcArgs = [0.03 * width, 0, 2 * Math.PI];
-  const drawTritone = (hour) => {
+  const drawTritone = (/** @type {number} */ hour) => {
     // Draw a circle to indicate the tritone
     const direction = majorDirections[hour].center;
     context.beginPath();
@@ -93,7 +100,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     );
     context.stroke();
   };
-  const draw = (hour) => {
+  const draw = (/** @type {number} */ hour) => {
     const hour1ccw = hour ? hour - 1 : 11;
     const hour2ccw = hour + (hour < 2 ? 10 : -2);
     const hour3ccw = hour + (hour < 3 ? 9 : -3);
@@ -206,7 +213,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
       context.strokeStyle = getColorOf(hour,  7); drawTritone(hour3);
     }
   };
-  const drawBass = (hour) => {
+  const drawBass = (/** @type {number} */ hour) => {
     const hour3ccw = hour + (hour < 3 ? 9 : -3);
     context.lineWidth = 7;
     context.strokeStyle = getColorOf(hour, 8);  drawArc(majorBassRadius, ...majorDirections[hour].arc.bassAngles);
@@ -217,7 +224,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
     toneIndicating.forEach((weight, hour) => weight && draw(hour));
     bassToneIndicating.forEach((weight, hour) => weight && drawBass(hour));
   }
-  canvas.noteOn = (noteNumber) => {
+  canvas.noteOn = (/** @type {number} */ noteNumber) => {
     const bass = noteNumber <= BASS_MAX_NOTE_NUMBER;
     const majorHour = Music.togglePitchNumberAndMajorHour(noteNumber) % 12;
     if( toneIndicating[majorHour]++ === 0 ) {
@@ -227,7 +234,7 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
       drawBass(majorHour);
     }
   };
-  canvas.noteOff = (noteNumber) => {
+  canvas.noteOff = (/** @type {number} */ noteNumber) => {
     const bass = noteNumber <= BASS_MAX_NOTE_NUMBER;
     const hour = Music.togglePitchNumberAndMajorHour(noteNumber) % 12;
     let redrawRequired;
@@ -250,12 +257,19 @@ const setupToneIndicatorCanvas = (dial, keySignatureSelector) => {
 };
 
 const setupBeatCanvas = (dial, keySignatureSelector) => {
-  const beatCanvas = document.getElementById("circleOfFifthsClockBeatCanvas");
+  const beatCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById("circleOfFifthsClockBeatCanvas"));
   const radianPerHour = Math.PI / 6;
   const context = beatCanvas.getContext("2d");
+  if( !context ) {
+    console.error("Failed to get 2D context of the beat canvas.");
+    return beatCanvas;
+  }
   const { center, canvas: { width, height } } = dial;
   const cxy = [center.x, center.y];
-  beatCanvas.drawBeat = (beat, numerator) => {
+  beatCanvas.drawBeat = (
+    /** @type {number} */ beat,
+    /** @type {number} */ numerator
+  ) => {
     context.clearRect(0, 0, width, height);
     if( beat === undefined ) return;
     const ratio = numerator - beat < 2 ? 0 : 1 / (2 ** beat);
