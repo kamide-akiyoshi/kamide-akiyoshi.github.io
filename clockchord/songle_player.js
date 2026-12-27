@@ -20,7 +20,7 @@ const setupSongle = (
   
   const urlInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleUrl"));
   const songKeyInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleKeySig"));  
-  const loadButton = /** @type {HTMLButtonElement | null} */ (document.getElementById("LoadSongleUrl"));
+  const enterButton = /** @type {HTMLButtonElement | null} */ (document.getElementById("EnterSongleUrl"));
   const errorMessageElement = rootElement.querySelector(".error");
   const headerElement = rootElement.querySelector(".header");
   const keyTimelineElement = /** @type {SongKeyTimelineElement | null} */ (rootElement.querySelector(".key_timeline"));
@@ -171,7 +171,7 @@ const setupSongle = (
       widget.volume = volumeElement.value;
     }
   });
-  const removeSongle = () => {
+  const close = () => {
     headerElement.classList.add("closed");
     delete window.onSongleWidgetReady;
     delete window.onSongleWidgetError;
@@ -193,7 +193,7 @@ const setupSongle = (
   };
   let apiKeySequence = 0;
   const newApiKey = () => `clockchord-songle-player-${++apiKeySequence}`;
-  const loadSongle = async (params) => {
+  const open = async (params) => {
     const {songKeyTimelineText, ...otherParams} = params ?? {};
     if (widget) {
       const { remove } = widget;
@@ -203,7 +203,7 @@ const setupSongle = (
         console.warn("Function widget.remove() undefined, so skipped");
       }
       widget = undefined;
-      removeSongle();
+      close();
     }
     if( typeof SongleWidgetAPI === "undefined" ) {
       showError("Songle Widget API not available now");
@@ -314,7 +314,7 @@ const setupSongle = (
     songAutoPlay: searchParams.get("autoplay"),
     songAutoLoop: searchParams.get("loop"),
   };
-  loadButton?.addEventListener("click", () => {
+  enterButton?.addEventListener("click", () => {
     if( !urlInput.reportValidity() ) {
       return;
     }
@@ -332,7 +332,7 @@ const setupSongle = (
     }
     params.url = url;
     params.songKeyTimelineText = songKeyInput.value;
-    loadSongle(params);
+    open(params);
   });
-  (params.url = searchParams.get("songle") ?? searchParams.get("url")) && loadSongle(params);
+  (params.url = searchParams.get("songle") ?? searchParams.get("url")) && open(params);
 };
