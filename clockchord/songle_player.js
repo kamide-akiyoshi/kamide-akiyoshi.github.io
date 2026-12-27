@@ -10,8 +10,8 @@ const setupSongle = (
   /** @type {() => void} */ onReady,
   /** @type {URLSearchParams} */ searchParams
 ) => {
-  const widgetParent = document.getElementById("EmbeddedSongle");
-  if( !widgetParent ) {
+  const rootElement = document.getElementById("songlePlayer");
+  if( !rootElement ) {
     alert("No container element found to embed Songle Widget");
     return;
   }
@@ -21,10 +21,10 @@ const setupSongle = (
   const urlInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleUrl"));
   const songKeyInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleKeySig"));  
   const loadButton = /** @type {HTMLButtonElement | null} */ (document.getElementById("LoadSongleUrl"));
-  const errorMessageElement = document.getElementById("SongleErrorMessage");
-  const keyTimelineElement = /** @type {SongKeyTimelineElement | null} */ (document.getElementById("SongleKeyTimeline"));
-  const currentStatusBar = document.getElementById("songleCurrent");
-  const songleVolume = document.getElementById("songleVolume");
+  const errorMessageElement = rootElement.querySelector(".error");
+  const headerElement = rootElement.querySelector(".header");
+  const keyTimelineElement = /** @type {SongKeyTimelineElement | null} */ (rootElement.querySelector(".key_timeline"));
+  const volumeElement = document.getElementById("songleVolume");
   const positionElement = document.getElementById("songlePosition");
   const durationElement = document.getElementById("songleDuration");
   const tempoElement = document.getElementById("songleTempo");
@@ -152,7 +152,7 @@ const setupSongle = (
     return Music.majorMinorTextOf(peak.hour, minor > major);
   };
   /** @type {Record<number, string>} */
-  const songleErrorMessages = {
+  const errorMessages = {
     100: "Could not embed: Song already deleted",
     101: "Could not embed: Song not permitted",
     200: "Music map loading aborted",
@@ -161,18 +161,18 @@ const setupSongle = (
   };
   /** @param {string} apiKey @param {number} status */
   const showSongleError = (/** @type {string} */ apiKey, /** @type {number} */ status) => {
-    const message = `Songle error ${status} : ${songleErrorMessages[status] ?? "Unknown error"}`;
+    const message = `Songle error ${status} : ${errorMessages[status] ?? "Unknown error"}`;
     console.error(`${message} (Widget API key = "${apiKey}")`);
     showError(message);
   };
   let widgetElement, widget;
-  songleVolume?.addEventListener("input", () => {
+  volumeElement?.addEventListener("input", () => {
     if (widget) {
-      widget.volume = songleVolume.value;
+      widget.volume = volumeElement.value;
     }
   });
   const removeSongle = () => {
-    currentStatusBar.style.display = "none";
+    headerElement.classList.add("closed");
     delete window.onSongleWidgetReady;
     delete window.onSongleWidgetError;
     chordView.stop();
@@ -236,8 +236,8 @@ const setupSongle = (
       songleWidgetSizeW: "auto",
       ...otherParams
     });
-    currentStatusBar.style.display = null;
-    widgetParent.insertBefore(widgetElement, keyTimelineElement);
+    headerElement.classList.remove("closed");
+    rootElement.insertBefore(widgetElement, keyTimelineElement);
     //
     // Remove "required" attribute to accept the empty URL for removing the widget
     // (urlInput.required="false" does not remove the attribute)
@@ -257,7 +257,7 @@ const setupSongle = (
         widget.setAllEventTimingOffset(-100);
         widget.eventPollingInterval = 1; // [ms]
       }
-      widget.volume = songleVolume.value = SongleWidgetAPI.computeAverageVolume(widget);
+      widget.volume = volumeElement.value = SongleWidgetAPI.computeAverageVolume(widget);
       widget.on("chordPlay", (event) => {
         const chordSymbol = event.chord.name;
         chordElement.textContent = chordSymbol;

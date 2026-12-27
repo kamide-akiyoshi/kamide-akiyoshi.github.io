@@ -88,7 +88,7 @@ const setupMidiPorts = (midiMessageListener) => {
   let isRequestingMIDIAccess = false;
   /** @type {MIDIAccess | undefined} */
   let midiAccess;
-  const midiPortErrorMessageElement = document.getElementById('midi_port_error_message');
+  const midiPortErrorMessageElement = midiPortsDetailsElement?.querySelector('.error');
   midiPortsElement?.remove();
   midiPortErrorMessageElement?.remove();
   midiPortsDetailsElement?.addEventListener("toggle", () => {
