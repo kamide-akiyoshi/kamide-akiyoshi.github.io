@@ -17,7 +17,8 @@ const setupSongle = (
   }
   const HTTPS_URL_PREFIX = "https://";
   const SONGLE_SONG_URL_PREFIX = `${HTTPS_URL_PREFIX}songle.jp/songs/`;
-  
+  const SONGLE_WIDGET_API_URL_PREFIX = `${HTTPS_URL_PREFIX}widget.songle.jp/api/v1/`;
+
   const urlInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleUrl"));
   const songKeyInput = /** @type {HTMLInputElement | null} */ (document.getElementById("SongleKeySig"));  
   const enterButton = /** @type {HTMLButtonElement | null} */ (document.getElementById("EnterSongleUrl"));
@@ -94,32 +95,35 @@ const setupSongle = (
       });
     }
   }
-  /**
-   * @typedef {{
-   *  index: number,
-   *  start: number,
-   *  duration: number,
-   *  name: string,
-   * }} TimedChord
-   */
-  const fetchChordProgression = async (/** @type {string} */ songUrl) => {
-    const chordJsonUrl = `https://widget.songle.jp/api/v1/song/chord.json?url=${songUrl}`;
+  const fetchChords = async (/** @type {string} */ songUrl) => {
+    const apiUrl = `${SONGLE_WIDGET_API_URL_PREFIX}song/chord.json?url=${songUrl}`;
     try {
-      const response = await fetch(chordJsonUrl);
+      const response = await fetch(apiUrl);
       if (!response.ok) {
         const httpErrorMessage = `${response.status} ${response.statusText}`;
-        console.error(`Failed to fetch chord progression from ${chordJsonUrl}: ${httpErrorMessage}`);
+        console.error(`Failed to fetch chords from ${apiUrl}: ${httpErrorMessage}`);
         return;
       }
-      const { chords } = /** @type {{ chords: TimedChord[] }} */ (await response.json());
+      const { chords } =
+        /**
+         * @type {{
+         *    chords: {
+         *      index: number,
+         *      start: number,
+         *      duration: number,
+         *      name: string
+         *    }[]
+         * }}
+         */
+        (await response.json());
       return chords;
     } catch (error) {
-      console.error(`Failed to fetch chord progression from ${chordJsonUrl}:`, error);
+      console.error(`Failed to fetch chords from ${apiUrl}:`, error);
       return;
     }
   };
   /** @returns {string | undefined} */
-  const inferSongKeyByChordProgression = (/** @type {TimedChord[]} */ chordProgression) => {
+  const inferSongKey = (/** @type {TimedChord[]} */ chordProgression) => {
     const durationPairs = chordProgression?.reduce((pairs, chord) => {
       const { name, duration } = chord;
       const { hasValue, hour, isMinor } = new Music.Chord(name);
@@ -138,12 +142,12 @@ const setupSongle = (
       Array.from(durationPairs.entries()).map(([k, v]) => [k, ...v.map((d, i) => [`${Music.majorMinorTextOf(k, i)}`, d])].flat())
     );
     const peak = durationPairs.keys().reduce((peak, hour) => {
-      const diatonicChordsDuration = [-1, 0, 1].reduce(
+      const duration = [-1, 0, 1].reduce(
         (total, offset) => total + (durationPairs.get(hour + offset)?.reduce((a, b) => a + b, 0) ?? 0),
         0
       );
-      if( diatonicChordsDuration > peak.duration ) {
-        peak.duration = diatonicChordsDuration;
+      if( duration > peak.duration ) {
+        peak.duration = duration;
         peak.hour = hour;
       }
       return peak;
@@ -216,13 +220,17 @@ const setupSongle = (
     if (!params.url) {
       return;
     }
+    // Remove "required" attribute to accept the empty URL for removing the widget
+    // (urlInput.required="false" does not remove the attribute)
+    urlInput.removeAttribute("required");
+    //
     if (!songKeyTimelineText && typeof SONG_KEYS !== "undefined") {
       const registeredKeys = SONG_KEYS.get(params.url);
       if (registeredKeys) {
         songKeyInput.value = registeredKeys;
       } else {
-        const chordProgression = await fetchChordProgression(params.url);
-        const inferredKeys = inferSongKeyByChordProgression(chordProgression);
+        const chords = await fetchChords(params.url);
+        const inferredKeys = inferSongKey(chords);
         songKeyInput.value = inferredKeys;
         keyTimelineElement.style.fontStyle = "italic";
       }
@@ -238,11 +246,6 @@ const setupSongle = (
     });
     headerElement.classList.remove("closed");
     rootElement.insertBefore(widgetElement, keyTimelineElement);
-    //
-    // Remove "required" attribute to accept the empty URL for removing the widget
-    // (urlInput.required="false" does not remove the attribute)
-    urlInput.removeAttribute("required");
-    //
     window.onSongleWidgetReady = (apiKey, songleWidget) => {
       console.info(`Songle Widget API ${apiKey} ready`);
       const { song } = widget = songleWidget;
