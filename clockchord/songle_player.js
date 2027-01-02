@@ -199,7 +199,10 @@ const setupSongle = (
     const songKeyTimeline = songKeyStarts.reduce((tl, songKeyStart, index) => {
       const next = songKeyStarts[index + 1] ?? Number.MAX_SAFE_INTEGER;
       const songKey = inferPartialSongKey(clockHours.filter(({ start }) => start >= songKeyStart && start < next));
-      tl.push([songKeyStart, songKey]);
+      const [, lastSongKey] = tl[tl.length - 1] ?? [];
+      if( !lastSongKey || lastSongKey[0] !== songKey[0] || lastSongKey[1] !== songKey[1] ) {
+        tl.push([songKeyStart, songKey]);
+      }
       return tl;
     }, /** @type {[number, [number, boolean]][]} */ ([])).flatMap(
       ([start, [hour, isMinor]]) => [start, Music.majorMinorTextOf(hour, isMinor)]
