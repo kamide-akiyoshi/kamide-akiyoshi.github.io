@@ -1,10 +1,10 @@
 
 const SONG_KEYS = new Map([
+  ["www.youtube.com/watch?v=lUsJsealYxM", "F"],
   ["www.youtube.com/watch?v=yegBF2yoTDo", "Ab,275203,A"],
   ["www.youtube.com/watch?v=t6lP3F6xTnw", "A,20102,E,69000,A,105814,E,154500,A"],
   ["www.youtube.com/watch?v=VZBU8LvZ91Q", "C,259960,Ab,272100,C"],
   ["www.youtube.com/watch?v=hCuMWrfXG4E", "E,49770,C,64500,A,72000,E,87050,Bm,102010,E,116960,C,131940,A,139000,E,154260,Bm,169230,E"],
-  ["www.youtube.com/watch?v=F43Rj9c1TQs", "E,160360,F#"],
   ["www.youtube.com/watch?v=u4VMLYnH_Dc", "Fm"],
   ["www.nicovideo.jp/watch/nm4827339", "Ab,113800,A"],
   ["www.nicovideo.jp/watch/sm21941340", "Cb,47420,Ab,64790,Cb,90050,Ab,107400,Cb,132670,Ab,150000,C"],
