@@ -122,38 +122,90 @@ const setupSongle = (
       return;
     }
   };
-  /** @returns {string | undefined} */
-  const inferSongKey = (/** @type {TimedChord[]} */ chordProgression) => {
-    const durationPairs = chordProgression?.reduce((pairs, chord) => {
-      const { name, duration } = chord;
-      const { hasValue, hour, isMinor } = new Music.Chord(name);
-      if( hasValue ) {
-        let pair = pairs.get(hour);
-        if( ! pair ) pairs.set(hour, pair = [0, 0]);
-        pair[isMinor ? 1 : 0] += duration;
-      }
-      return pairs;
-    }, /** @type {Map<number, [number, number]>} */ (new Map()));
-    if( ! durationPairs?.size ) {
-      // Chord not found, so return C major as default
-      return Music.majorMinorTextOf(0);
-    }
-    console.info("Inferring song key from chord durations:",
-      Array.from(durationPairs.entries()).map(([k, v]) => [k, ...v.map((d, i) => [`${Music.majorMinorTextOf(k, i)}`, d])].flat())
+  /** @typedef {{ start: number, duration: number, hour: number, isMinor: boolean }} ClockHour */
+  const inferPartialSongKey = (
+    /** @type {ClockHour[]} */ clockHours
+  ) => {
+    const durationMap = /** @type {Map<number, [number, number]>} */ (new Map());
+    clockHours.forEach(({ duration, hour, isMinor }) => {
+      let pair = durationMap.get(hour);
+      pair || durationMap.set(hour, pair = [0, 0]);
+      pair[isMinor ? 1 : 0] += duration;
+    });
+    const peak = durationMap.entries().reduce(
+      (
+        /** @type { { duration: number, entry?: [number, [number, number]]} } */ peak,
+        /** @type { [number, [number, number]] } */ entry
+      ) => {
+        const [key, pair] = entry;
+        const duration = [
+          pair, // Tonic
+          durationMap.get(key+1), // Dominant
+          durationMap.get(key-1), // Sub-dominant
+        ].reduce(
+          (total, p) => total + (p?.reduce((a, b) => a + b) ?? 0),
+          0
+        );
+        if( duration > peak.duration ) {
+          peak.duration = duration;
+          peak.entry = entry;
+        }
+        return peak;
+      },
+      ({ duration: 0 })
     );
-    const peak = durationPairs.keys().reduce((peak, hour) => {
-      const duration = [-1, 0, 1].reduce(
-        (total, offset) => total + (durationPairs.get(hour + offset)?.reduce((a, b) => a + b, 0) ?? 0),
-        0
-      );
-      if( duration > peak.duration ) {
-        peak.duration = duration;
-        peak.hour = hour;
+    const [hour, [major, minor]] = peak.entry;
+    return /** @type {[number, boolean]} */ ([hour, minor > major]);
+  };
+  const inferSongKey = (
+    /** @type {Awaited<ReturnType<fetchChords>>} */ chords
+  ) => {
+    const clockHours = /** @type {ClockHour[]} */ ([]);
+    chords?.forEach(
+      ({ start, duration, name }) => {
+        const { hasValue, hour, isMinor } = new Music.Chord(name);
+        hasValue && clockHours.push({ start, duration, hour, isMinor });
+      },
+    );
+    if( ! clockHours.length ) return "";
+    const songKeyStarts = [0];
+    const WINDOW_SIZE = 8;
+    let updown = 0;
+    let peakDiff = 0;
+    let peakStart = 0;
+    clockHours.forEach(({ start }, index) => {
+      const startIndex = index - WINDOW_SIZE; if( startIndex < 0 ) return;
+      const endIndex = index + WINDOW_SIZE; if( endIndex >= clockHours.length ) return;
+      const beforeHourSum = clockHours.slice(startIndex, index).reduce((sum, { hour }) => sum + hour, 0);
+      const afterHourSum = clockHours.slice(index, endIndex).reduce((sum, { hour }) => sum + hour, 0);
+      const diff = Math.abs(afterHourSum - beforeHourSum) / WINDOW_SIZE;
+      if( diff > 1.8 && !updown ) {
+        updown = 1;
+      } else if( diff < 1 && updown ) {
+        updown = 0;
       }
-      return peak;
-    }, { duration: 0 });
-    const [major, minor] = durationPairs.get(peak.hour);
-    return Music.majorMinorTextOf(peak.hour, minor > major);
+      if( updown === 1 ) {
+        if( diff > peakDiff ) {
+          peakDiff = diff;
+          peakStart = start;
+        } else {
+          songKeyStarts.push(peakStart);
+          peakDiff = 0;
+          peakStart = 0;
+          updown = -1;
+        }
+      }
+    });
+    const songKeyTimeline = songKeyStarts.reduce((tl, songKeyStart, index) => {
+      const next = songKeyStarts[index + 1] ?? Number.MAX_SAFE_INTEGER;
+      const songKey = inferPartialSongKey(clockHours.filter(({ start }) => start >= songKeyStart && start < next));
+      tl.push([songKeyStart, songKey]);
+      return tl;
+    }, /** @type {[number, [number, boolean]][]} */ ([])).flatMap(
+      ([start, [hour, isMinor]]) => [start, Music.majorMinorTextOf(hour, isMinor)]
+    );
+    songKeyTimeline.shift(); // Remove the first key's start position
+    return songKeyTimeline.join(",");
   };
   /** @type {Record<number, string>} */
   const errorMessages = {
@@ -229,9 +281,7 @@ const setupSongle = (
       if (registeredKeys) {
         songKeyInput.value = registeredKeys;
       } else {
-        const chords = await fetchChords(params.url);
-        const inferredKeys = inferSongKey(chords);
-        songKeyInput.value = inferredKeys;
+        songKeyInput.value = inferSongKey(await fetchChords(params.url)) || "C";
         keyTimelineElement.style.fontStyle = "italic";
       }
     }
