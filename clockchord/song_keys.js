@@ -151,4 +151,7 @@ const SONG_KEYS = new Map([
   ["www.nicovideo.jp/watch/sm47073887", "C,102400,Db"],
   ["www.youtube.com/watch?v=4ctWvVAmQpo", "D,221800,Eb"],
   ["www.youtube.com/watch?v=GivkxpAVVC4", "Ab"],
+  ["www.youtube.com/watch?v=hf3DcnSByTA", "E"],
+  ["www.youtube.com/watch?v=XazyhnymUQo", "Bb"],
+  ["www.youtube.com/watch?v=OMOGaugKpzs", "Ab"],
 ]);
